@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧙 Weekend Wizard - Plan Your Weekend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main {
+            display: flex;
+            flex: 1;
+            gap: 20px;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .chat-panel {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-width: 0;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            background: #f9f9f9;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message.user .bubble {
+            background: #667eea;
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        .message.agent .bubble {
+            background: #f0f0f0;
+            color: #333;
+            border-radius: 18px 18px 18px 4px;
+        }
+
+        .message.system .bubble {
+            background: #fff3cd;
+            color: #856404;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-style: italic;
+        }
+
+        .message.error .bubble {
+            background: #f8d7da;
+            color: #721c24;
+            border-radius: 8px;
+        }
+
+        .bubble {
+            display: inline-block;
+            max-width: 80%;
+            padding: 12px 15px;
+            word-wrap: break-word;
+            border-radius: 18px;
+        }
+
+        .tool-call {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #0277bd;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .sidebar {
+            flex: 1;
+            border-left: 1px solid #e0e0e0;
+            padding-left: 20px;
+            overflow-y: auto;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .tools-list {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .tool-item {
+            padding: 5px 0;
+            color: #666;
+        }
+
+        .config-group {
+            margin-bottom: 15px;
+        }
+
+        .config-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .config-group input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .config-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .button-group button {
+            flex: 1;
+            padding: 10px;
+            font-size: 0.9em;
+        }
+
+        .status {
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+
+        .status.loading {
+            color: #ff9800;
+        }
+
+        .status.ready {
+            color: #4caf50;
+        }
+
+        .status.error {
+            color: #f44336;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 5px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .suggestions {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .suggestions p {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .suggestion-btn {
+            display: block;
+            width: 100%;
+            background: white;
+            color: #667eea;
+            border: 1px solid #667eea;
+            padding: 8px;
+            border-radius: 4px;
+            margin: 5px 0;
+            cursor: pointer;
+            font-size: 0.85em;
+            text-align: left;
+        }
+
+        .suggestion-btn:hover {
+            background: #f0f0ff;
+        }
+
+        @media (max-width: 768px) {
+            .main {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .sidebar {
+                border-left: none;
+                border-top: 1px solid #e0e0e0;
+                padding-left: 0;
+                padding-top: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .bubble {
+                max-width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧙 Weekend Wizard</h1>
+            <p>Your AI assistant for planning the perfect weekend</p>
+        </div>
+
+        <div class="main">
+            <div class="chat-panel">
+                <div class="messages" id="messages"></div>
+
+                <div class="suggestions" id="suggestions">
+                    <p><strong>Try these:</strong></p>
+                    <button class="suggestion-btn" onclick="sendMessage('What should I do this weekend in Paris?')">
+                        Plan weekend in Paris
+                    </button>
+                    <button class="suggestion-btn" onclick="sendMessage('Weather at 40.7128, -74.0060')">
+                        Check NYC weather
+                    </button>
+                    <button class="suggestion-btn" onclick="sendMessage('Recommend mystery books')">
+                        Book recommendations
+                    </button>
+                    <button class="suggestion-btn" onclick="sendMessage('Tell me a joke')">
+                        Tell me a joke
+                    </button>
+                </div>
+
+                <div class="input-area">
+                    <input type="text" id="input" placeholder="Tell me your weekend plans..." onkeypress="handleKeyPress(event)">
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="section">
+                    <h3>Available Tools</h3>
+                    <div class="tools-list" id="toolsList">
+                        <div class="status loading">
+                            <span class="spinner"></span>Loading...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Model Configuration</h3>
+                    <div class="config-group">
+                        <label>Temperature</label>
+                        <input type="number" id="temperature" min="0" max="1" step="0.1" value="0.2">
+                    </div>
+                    <div class="config-group">
+                        <label>Top P</label>
+                        <input type="number" id="top_p" min="0" max="1" step="0.1" value="0.9">
+                    </div>
+                    <div class="button-group">
+                        <button onclick="updateConfig()">Apply</button>
+                        <button onclick="resetChat()">Reset Chat</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="status" id="status">
+                        <span class="spinner"></span>Connecting...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        let isLoading = false;
+
+        async function initUI() {
+            try {
+                const response = await fetch(`${API_BASE}/tools`);
+                const data = await response.json();
+                displayTools(data.tools);
+                updateStatus('ready', 'Connected ✓');
+                addSystemMessage('Welcome! I\'m your Weekend Wizard. Tell me about your plans!');
+            } catch (error) {
+                updateStatus('error', 'Connection failed ✗');
+                console.error('Init error:', error);
+                addSystemMessage('Connection failed. Is the API server running on http://localhost:8080?');
+            }
+        }
+
+        function displayTools(tools) {
+            const toolsList = document.getElementById('toolsList');
+            toolsList.innerHTML = tools.map(tool => 
+                `<div class="tool-item">• ${tool}</div>`
+            ).join('');
+        }
+
+        async function sendMessage(msg = null) {
+            if (isLoading) return;
+
+            const input = document.getElementById('input');
+            const message = msg || input.value.trim();
+
+            if (!message) return;
+
+            input.value = '';
+            addUserMessage(message);
+            isLoading = true;
+            updateStatus('loading', 'Processing...');
+
+            try {
+                const response = await fetch(`${API_BASE}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    addErrorMessage(`Error: ${data.error}`);
+                } else {
+                    processResponses(data.responses);
+                }
+
+                updateStatus('ready', 'Connected ✓');
+            } catch (error) {
+                addErrorMessage(`Request failed: ${error.message}`);
+                updateStatus('error', 'Connection error ✗');
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        function processResponses(responses) {
+            responses.forEach(resp => {
+                if (resp.type === 'tool_call') {
+                    addToolMessage(resp.tool, resp.args);
+                } else if (resp.type === 'final') {
+                    addAgentMessage(resp.content);
+                } else if (resp.type === 'error') {
+                    addErrorMessage(resp.content);
+                }
+            });
+        }
+
+        function addUserMessage(text) {
+            const msg = document.createElement('div');
+            msg.className = 'message user';
+            msg.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
+            document.getElementById('messages').appendChild(msg);
+            scrollToBottom();
+        }
+
+        function addAgentMessage(text) {
+            const msg = document.createElement('div');
+            msg.className = 'message agent';
+            msg.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
+            document.getElementById('messages').appendChild(msg);
+            scrollToBottom();
+        }
+
+        function addToolMessage(tool, args) {
+            const msg = document.createElement('div');
+            msg.className = 'message system';
+            msg.innerHTML = `<div class="tool-call">
+                <strong>🔧 Calling:</strong> ${escapeHtml(tool)}(${escapeHtml(JSON.stringify(args))})
+            </div>`;
+            document.getElementById('messages').appendChild(msg);
+            scrollToBottom();
+        }
+
+        function addErrorMessage(text) {
+            const msg = document.createElement('div');
+            msg.className = 'message error';
+            msg.innerHTML = `<div class="bubble">⚠️ ${escapeHtml(text)}</div>`;
+            document.getElementById('messages').appendChild(msg);
+            scrollToBottom();
+        }
+
+        function addSystemMessage(text) {
+            const msg = document.createElement('div');
+            msg.className = 'message system';
+            msg.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
+            document.getElementById('messages').appendChild(msg);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            const messages = document.getElementById('messages');
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function updateStatus(type, text) {
+            const status = document.getElementById('status');
+            status.className = `status ${type}`;
+            status.innerHTML = type === 'loading'
+                ? `<span class="spinner"></span>${text}`
+                : `${text}`;
+        }
+
+        async function updateConfig() {
+            const temperature = parseFloat(document.getElementById('temperature').value);
+            const top_p = parseFloat(document.getElementById('top_p').value);
+
+            try {
+                const response = await fetch(`${API_BASE}/config`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ temperature, top_p })
+                });
+
+                const data = await response.json();
+                addSystemMessage(`Config updated: temp=${temperature}, top_p=${top_p}`);
+            } catch (error) {
+                addErrorMessage(`Failed to update config: ${error.message}`);
+            }
+        }
+
+        async function resetChat() {
+            try {
+                await fetch(`${API_BASE}/reset`, { method: 'POST' });
+                document.getElementById('messages').innerHTML = '';
+                addSystemMessage('Chat reset. Let\'s start planning your weekend!');
+            } catch (error) {
+                addErrorMessage(`Failed to reset: ${error.message}`);
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize on load
+        window.addEventListener('load', initUI);
+    </script>
+</body>
+</html>
